@@ -16,6 +16,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@gametukuxfsb">
 <meta name="twitter:title" content="こたつから出られない｜1分バカゲー">
 <meta name="twitter:description" content="下半身はこたつのまま。胴だけ伸ばして、みかんもリモコンもトイレも取りに行く。お正月のローポリ3Dバカゲー。">
 <meta name="twitter:image" content="https://gametuku.github.io/ogp/kotatsu.png">
@@ -806,15 +807,15 @@ window.__k={get state(){return state},start,setTouch(x,y,on){touching=on;touchX=
 <script>
 /* site: シェアURL付与・Xボタン・ほかのゲームへのリンク */
 (function(){
-var CAN="https://gametuku.github.io/kotatsu/", XA=null, MA=".brow";
-function addUrl(u){return (u.indexOf('url=')<0&&u.indexOf(encodeURIComponent(CAN))<0)?u+'&url='+encodeURIComponent(CAN):u;}
+var CAN="https://gametuku.github.io/kotatsu/", XA=null, MA=".brow", VIA="gametukuxfsb";
+function addUrl(u){if(u.indexOf('url=')<0&&u.indexOf(encodeURIComponent(CAN))<0)u+='&url='+encodeURIComponent(CAN);if(VIA&&u.indexOf('via=')<0)u+='&via='+VIA;return u;}
 document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('a[href*="intent/tweet"],a[href*="intent/post"]');if(a)a.href=addUrl(a.href);},true);
 var wo=window.open;window.open=function(u){if(typeof u==='string'&&/intent\/(tweet|post)/.test(u))arguments[0]=addUrl(u);return wo.apply(window,arguments);};
 var st=document.createElement('style');
 st.textContent='.gt-x{background:#000!important;color:#fff!important;border-color:#000!important}.gt-more{display:block;margin:14px auto 4px;padding:10px 14px;text-align:center;font-size:14px;font-weight:700;color:inherit;opacity:.85;text-decoration:underline;text-underline-offset:3px}';
 document.head.appendChild(st);
 if(XA){var ref=document.querySelector(XA[0]);if(ref){var b=document.createElement('button');b.type='button';b.className=(document.querySelector(XA[2]||XA[0])||ref).className+' gt-x';if(XA[3])b.style.cssText=XA[3];b.textContent='Xでポスト';
- b.addEventListener('click',function(){var t='';try{if(XA[1].indexOf('copy:')===0){var cb=navigator.clipboard,ow=cb&&cb.writeText;if(cb){cb.writeText=function(s){t=s;return new Promise(function(){});};try{document.querySelector(XA[1].slice(5)).click();}finally{cb.writeText=ow;}}}else t=(0,eval)(XA[1])||'';}catch(_){}window.open('https://x.com/intent/post?text='+encodeURIComponent(t)+'&url='+encodeURIComponent(CAN),'_blank','noopener');});
+ b.addEventListener('click',function(){var t='';try{if(XA[1].indexOf('copy:')===0){var cb=navigator.clipboard,ow=cb&&cb.writeText;if(cb){cb.writeText=function(s){t=s;return new Promise(function(){});};try{document.querySelector(XA[1].slice(5)).click();}finally{cb.writeText=ow;}}}else t=(0,eval)(XA[1])||'';}catch(_){}window.open(addUrl('https://x.com/intent/post?text='+encodeURIComponent(t)),'_blank','noopener');});
  ref.parentNode.insertBefore(b,ref);}}
 if(MA){var m=document.querySelector(MA);if(m){var l=document.createElement('a');l.className='gt-more';l.href='../';l.textContent='ほかのバカゲーで遊ぶ →';m.parentNode.insertBefore(l,m.nextSibling);}}
 })();
