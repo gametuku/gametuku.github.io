@@ -86,6 +86,13 @@ body{font-family:"M PLUS Rounded 1c",system-ui,sans-serif;display:grid;place-ite
 #ptrs .ptr i{display:inline-block;font-style:normal;color:#e8a020;margin-right:.2em}
 #ptrs .ptr.gold{background:#d8241c;color:#fff}#ptrs .ptr.gold i{color:#ffd23f}
 #rnext{font-weight:800;font-size:.82em;color:#ffe9c4;margin:-.3em 0 .6em;text-align:center}
+#vsbox{display:none;margin:.2em 0 .7em;padding:.6em .9em;border:2px dashed #ffd23f;border-radius:.8em;background:#2a0d12cc;text-align:center;font-weight:800;line-height:1.5}
+#vsbox b{font-family:"Dela Gothic One";color:#ffd23f;font-size:1.25em}
+#rvs{display:none;font-family:"Dela Gothic One";font-size:1.05em;text-align:center;margin:.1em 0 .5em;padding:.35em .9em;border-radius:999px}
+#rvs.win{background:#ffd23f;color:#5a1208}#rvs.lose{background:#3a2a44;color:#e9dcff}
+#rquote{font-weight:800;font-size:.92em;color:#fff;text-align:center;margin:-.2em 0 .6em}
+.btn.vs{background:linear-gradient(#ffd23f,#e8a020);color:#4a1a08;box-shadow:0 .18em 0 #8a4a10}
+.btn.line{background:linear-gradient(#18d46a,#06a84a);box-shadow:0 .18em 0 #04682e}
 #tbest{margin-top:.6em;font-weight:800;color:#ffd23f;font-size:.9em}
 #err{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:2em;background:#120f17}
 </style>
@@ -115,20 +122,25 @@ body{font-family:"M PLUS Rounded 1c",system-ui,sans-serif;display:grid;place-ite
       ・胴が外に出ているほど寒い。寒さMAXでカチコチ、持っていた物はパー<br>
       ・元日の夜12時（2分半）まで。途中でトイレに行きたくなる
     </div>
+    <div id="vsbox"></div>
     <div id="tbest"></div>
     <button class="btn" id="startBtn">こたつに入る</button>
   </div>
   <div id="result" class="scr" style="display:none">
     <div id="rhead">結果</div>
     <div id="rtitle">称号</div>
-    <div id="rnext"></div>
-    <button class="btn" id="againBtn" style="margin:0 0 .7em">もう一回こたつに入る</button>
+    <div id="rquote"></div>
+    <div id="rvs"></div>
     <img id="card" alt="結果カード">
     <div id="rnote">画像を長押しで保存できます</div>
-    <div class="brow">
+    <div id="rnext" style="margin:.5em 0 .7em"></div>
+    <button class="btn vs" id="vsBtn" style="margin:0 0 .6em;width:100%">友だちに挑戦状を送る</button>
+    <div class="brow" style="margin-bottom:.8em">
+      <a class="btn sub line" id="lineBtn" target="_blank" rel="noopener">LINEで送る</a>
       <a class="btn sub x" id="xBtn" target="_blank" rel="noopener">Xでポスト</a>
       <button class="btn sub" id="shareBtn">画像をシェア</button>
     </div>
+    <button class="btn" id="againBtn" style="margin:0 0 .7em">もう一回こたつに入る</button>
   </div>
   <div id="err">3Dの読み込みに失敗しました。<br>通信状況を確認して再読み込みしてください。</div>
 </div>
@@ -725,6 +737,11 @@ function finish(type){
   setTimeout(showResult,2600);
 }
 const RANKS=[[0,'こたつの置物'],[2000,'みかん係'],[6000,'人間ろくろ首（胴）'],[14000,'欲張りこたつ妖怪'],[26000,'こたつ界の伸縮自在神'],[40000,'こたつそのもの']];
+const QUOTES=['母「あんた、生きてる？」','祖母「みかん取ってくれて助かるわぁ」','弟「キモい。けどすごい」','父「お前、それ以上伸びるな」','近所の人「通報しました」','猫「ここ、わたしの場所なんですけど」'];
+function quoteFor(e){if(e.type==='late')return'家族全員「………」';if(e.type==='freeze')return'母「だから言ったでしょ、出なさいって」';return QUOTES[rankOf(e.score)];}
+const VS=(()=>{try{const q=new URLSearchParams(location.search).get('vs');const n=parseInt(q,10);return q&&/^\d{1,7}$/.test(q)&&n>=0?n:null;}catch(e){return null;}})();
+function vsURL(sc){const u=location.protocol.startsWith('http')?location.origin+location.pathname:'https://gametuku.github.io/kotatsu/';return u+'?vs='+sc;}
+if(VS!==null){const b=$('vsbox');b.style.display='block';b.innerHTML='📮 挑戦状が届きました<br>相手の記録 <b>'+VS.toLocaleString()+'点</b>「'+RANKS[rankOf(VS)][1]+'」<br>これを超えられるか？';$('startBtn').textContent='受けて立つ';}
 function rankOf(v){let r=0;RANKS.forEach((x,i)=>{if(v>=x[0])r=i;});return r;}
 function titleFor(e){if(e.type==='late')return'こたつのために尊厳を捨てた人';return RANKS[rankOf(e.score)][1];}
 function resultLine(e){
@@ -741,21 +758,29 @@ function nextLine0(e){const r=rankOf(e.score);return r<RANKS.length-1?'次の称
 function makeCard(e,ttl){
   const c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d');
   const grd=g.createLinearGradient(0,0,0,1350);grd.addColorStop(0,'#3a1418');grd.addColorStop(1,'#140d18');g.fillStyle=grd;g.fillRect(0,0,1080,1350);
-  const dw=1000,dh=700,pr=renderer.getPixelRatio();
+  const dw=1000,dh=640,pr=renderer.getPixelRatio();
   renderer.setPixelRatio(1);renderer.setSize(dw,dh,false);camera.aspect=dw/dh;camera.updateProjectionMatrix();
   cardMode=true;updateCamera(10);renderer.render(scene,camera);cardMode=false;
   const src=renderer.domElement,sw=dw,sh=dh,cw=dw,ch=dh;
-  const rr=()=>{g.beginPath();if(g.roundRect)g.roundRect(40,200,dw,dh,28);else g.rect(40,200,dw,dh);};
-  g.save();rr();g.clip();g.drawImage(src,(sw-cw)/2,(sh-ch)/2,cw,ch,40,200,dw,dh);g.restore();
+  const rr=()=>{g.beginPath();if(g.roundRect)g.roundRect(40,180,dw,dh,28);else g.rect(40,180,dw,dh);};
+  g.save();rr();g.clip();g.drawImage(src,(sw-cw)/2,(sh-ch)/2,cw,ch,40,180,dw,dh);g.restore();
   g.strokeStyle='#ffd23f';g.lineWidth=6;rr();g.stroke();
   g.textAlign='center';
-  g.fillStyle='#ffd9a8';g.font='800 40px "M PLUS Rounded 1c",sans-serif';g.fillText('元日、こたつにて',540,72);
-  g.font='88px "Dela Gothic One",sans-serif';g.fillStyle='#6a1408';g.fillText('こたつから出られない',540,170);g.fillStyle='#fff';g.fillText('こたつから出られない',540,162);
-  g.font='44px "Dela Gothic One",sans-serif';if(e.isBest&&e.score>0){g.fillStyle='#ff3a3a';g.fillText('自己ベスト更新！',540,970);}else{g.fillStyle='#bfe6ff';g.fillText(resultLine(e),540,970);}
-  g.fillStyle='#ffd23f';g.font='150px "Dela Gothic One",sans-serif';g.textAlign='right';g.fillText(e.score.toLocaleString(),860,1120);
-  g.font='64px "Dela Gothic One",sans-serif';g.textAlign='left';g.fillText('点',875,1120);
-  g.textAlign='center';g.fillStyle='#fff';g.font='54px "Dela Gothic One","M PLUS Rounded 1c",sans-serif';g.fillText('「'+ttl+'」',540,1215);
-  g.fillStyle='#e8cdb8';g.font='800 36px "M PLUS Rounded 1c",sans-serif';g.fillText('胴の最長 '+e.len.toFixed(1)+'m ・ 最大'+e.combo+'個まとめ持ち',540,1290);
+  const fitFont=(txt,max,px,fam)=>{let f=px;do{g.font=f+'px '+fam;f-=4;}while(g.measureText(txt).width>max&&f>24);};
+  g.fillStyle='#ffd9a8';g.font='800 36px "M PLUS Rounded 1c",sans-serif';g.fillText('元日、こたつにて',540,70);
+  g.font='64px "Dela Gothic One",sans-serif';g.fillStyle='#6a1408';g.fillText('こたつから出られない',540,150);g.fillStyle='#fff';g.fillText('こたつから出られない',540,144);
+  // 称号スタンプ
+  g.save();g.translate(150,905);g.rotate(-0.12);g.strokeStyle='#ff3a3a';g.lineWidth=7;g.beginPath();g.arc(0,0,62,0,Math.PI*2);g.stroke();
+  g.fillStyle='#ff3a3a';g.font='44px "Dela Gothic One",sans-serif';g.fillText('称号',0,16);g.restore();
+  g.fillStyle='#ffd23f';fitFont('「'+ttl+'」',760,92,'"Dela Gothic One","M PLUS Rounded 1c",sans-serif');g.fillText('「'+ttl+'」',600,940);
+  g.fillStyle='#fff';g.font='800 40px "M PLUS Rounded 1c",sans-serif';g.fillText(quoteFor(e),540,1025);
+  g.fillStyle='#ffd23f';g.font='130px "Dela Gothic One",sans-serif';g.textAlign='right';g.fillText(e.score.toLocaleString(),840,1170);
+  g.font='60px "Dela Gothic One",sans-serif';g.textAlign='left';g.fillText('点',855,1170);
+  g.textAlign='center';
+  g.fillStyle=e.isBest&&e.score>0?'#ff5a4a':'#bfe6ff';g.font='40px "Dela Gothic One",sans-serif';
+  g.fillText(VS!==null?(e.score>VS?'挑戦状の '+VS.toLocaleString()+'点に勝利！':'挑戦状の '+VS.toLocaleString()+'点に敗北…'):(e.isBest&&e.score>0?'自己ベスト更新！':resultLine(e)),540,1240);
+  g.fillStyle='#e8cdb8';g.font='800 32px "M PLUS Rounded 1c",sans-serif';g.fillText('胴の最長 '+e.len.toFixed(1)+'m ・ 最大'+e.combo+'個まとめ持ち',540,1295);
+  g.fillStyle='#8a7a8a';g.font='800 26px "M PLUS Rounded 1c",sans-serif';g.fillText('gametuku.github.io/kotatsu',540,1335);
   renderer.setPixelRatio(pr);fit();
   return c.toDataURL('image/jpeg',0.88);
 }
@@ -765,12 +790,22 @@ function showResult(){
   $('rhead').innerHTML=e.score.toLocaleString()+'点'+(e.isBest&&e.score>0?' <span style="color:#ff5a4a">自己ベスト更新！</span>':'<small style="font-size:.6em;color:#cbb"> ベスト '+e.best.toLocaleString()+'点</small>');
   $('rnext').textContent=nextLine(e);
   $('rtitle').textContent='「'+ttl+'」';
+  $('rquote').textContent=quoteFor(e);
+  const rv=$('rvs');if(VS!==null){const d=e.score-VS;rv.style.display='block';rv.className=d>0?'win':'lose';rv.textContent=d>0?'挑戦状に勝利！ '+d.toLocaleString()+'点差':'挑戦状に敗北… あと'+(1-d).toLocaleString()+'点';}
+  const vurl=vsURL(e.score),vtext='こたつから出られないで'+e.score.toLocaleString()+'点、称号は「'+ttl+'」。\n'+(VS!==null&&e.score>VS?'挑戦状の'+VS.toLocaleString()+'点は超えた。':'')+'この記録、こたつから出ずに超えられる？';
+  $('vsBtn').dataset.t=vtext;$('vsBtn').dataset.u=vurl;
+  $('lineBtn').href='https://line.me/R/share?text='+encodeURIComponent(vtext+'\n'+vurl);
   cardURL=makeCard(e,ttl);$('card').src=cardURL;
   const text='こたつから一歩も出ずに胴を'+e.len.toFixed(1)+'m伸ばして'+e.score.toLocaleString()+'点（最大'+e.combo+'個まとめ持ち）。称号「'+ttl+'」\n'+resultLine(e)+'\n#こたつから出られない #バカゲー';
-  $('xBtn').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(text)+(location.protocol.startsWith('http')?'&url='+encodeURIComponent(location.href):'');
+  $('xBtn').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(text)+'&url='+encodeURIComponent(vurl);
   $('shareBtn').dataset.t=text;
   $('hud').style.display='none';$('result').style.display='flex';$('result').scrollTop=0;
 }
+$('vsBtn').onclick=async()=>{
+  const b=$('vsBtn'),text=b.dataset.t,url=b.dataset.u;
+  if(navigator.share){try{await navigator.share({text,url});return;}catch(err){if(err&&err.name==='AbortError')return;}}
+  window.open('https://line.me/R/share?text='+encodeURIComponent(text+'\n'+url),'_blank');
+};
 $('shareBtn').onclick=async()=>{
   const text=$('shareBtn').dataset.t;
   try{const blob=await (await fetch(cardURL)).blob();const file=new File([blob],'kotatsu.jpg',{type:'image/jpeg'});
